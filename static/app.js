@@ -194,8 +194,28 @@ async function openOutlet(outletCode) {
   switchView("detail");
   detailContent.innerHTML = `<div class="panel">Loading outlet visit prep...</div>`;
 
-  const res = await fetch(`/api/outlet/${outletCode}`);
-  const data = await res.json();
+  let data;
+  try {
+    const res = await fetch(`/api/outlet/${encodeURIComponent(outletCode)}`);
+    if (!res.ok) {
+      throw new Error(`Server returned ${res.status}`);
+    }
+    data = await res.json();
+  } catch (err) {
+    detailContent.innerHTML = `
+      <div class="panel">
+        <p style="margin:0 0 12px 0;color:#b91c1c;">
+          Unable to load outlet visit prep. The backend server may be unavailable (${escapeHtml(err.message || "Network error")}).
+        </p>
+        <button id="retryOutletBtn" class="btn btn-primary" type="button">Retry</button>
+      </div>
+    `;
+    const retryBtn = document.getElementById("retryOutletBtn");
+    if (retryBtn) {
+      retryBtn.addEventListener("click", () => openOutlet(outletCode));
+    }
+    return;
+  }
   const o = data.outlet;
   const p = data.priority;
   const maxVal = Math.max(...data.billing_series.map(b => b.value || 0), 1);

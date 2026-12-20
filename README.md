@@ -67,3 +67,12 @@ Then open `http://127.0.0.1:8000` in your browser. (`bdm_planner.db` is created 
 ## 11. Known Limitations & Future Improvements
 - **Limitations**: Single-file SQLite concurrency; no user authentication (BDM is selected via dropdown); the <=5-item conversation checklist is a client-side preparation aid (not persisted to SQLite, whereas visit outcomes, challenges, and agreed actions are persisted).
 - **Future Improvements**: Offline-first PWA caching for low-connectivity areas, role-based login, and automated follow-up reminders.
+
+
+## Recent Fixes & Verification
+
+1. **Prolonged Missing Billing Prioritization (`app.py`)**:
+   - Updated `compute_outlet_priority` and `generate_checklist` to detect outlets with previous positive billing followed by 2+ consecutive months of missing billing records (without treating missing records as confirmed `₹0` billing).
+   - **Verified**: `GET /api/outlet/OA0689` (Ram Communications, ₹68.0K in `2026-02` with missing records in `2026-03`–`2026-07`) now returns `Medium` priority (`30`) with a reactivation/investigation reason and a matching checklist item.
+2. **Visit Prep API Error Handling (`static/app.js`)**:
+   - Wrapped `openOutlet` fetch/JSON parsing in `try/catch` with `res.ok` validation, displaying a clear error message and a **Retry** button when the backend is unavailable instead of remaining stuck on `"Loading outlet visit prep..."`.

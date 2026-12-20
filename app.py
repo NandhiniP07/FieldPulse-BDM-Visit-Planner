@@ -39,17 +39,34 @@ def compute_outlet_priority(outlet: dict, billing_by_month: dict, last_visit: di
     has_any_billing = len(billing_by_month) > 0
     total_6m = sum(m.get("value", 0.0) for m in billing_by_month.values())
 
+    positive_months = [
+        m for m in MONTHS
+        if billing_by_month.get(m) is not None and billing_by_month[m].get("value", 0) > 0
+    ]
+    last_pos_month = positive_months[-1] if positive_months else None
+    last_pos_val = billing_by_month[last_pos_month]["value"] if last_pos_month else None
+    trailing_missing_months = 0
+    if last_pos_month:
+        trailing_months = MONTHS[MONTHS.index(last_pos_month) + 1:]
+        if len(trailing_months) >= 2 and all(m not in billing_by_month for m in trailing_months):
+            trailing_missing_months = len(trailing_months)
+
     mom_pct = None
     if jun_val is not None and jun_val > 0 and jul_val is not None:
         mom_pct = round(((jul_val - jun_val) / jun_val) * 100, 1)
 
-    # 1. Declining billing
+    # 1. Declining or prolonged missing billing
     if jun_val is not None and jun_val > 0 and jul_val == 0:
         score += 35
         reasons.append(f"Confirmed ₹0 billing in Jul 2026 (down from {format_inr(jun_val)} in Jun)")
     elif jun_val is not None and jun_val > 0 and jul_val is None:
         score += 30
         reasons.append(f"No Jul 2026 billing record (Jun was {format_inr(jun_val)}) — verify if unbilled or data lag")
+    elif trailing_missing_months >= 2:
+        score += 30
+        reasons.append(
+            f"No billing records for {trailing_missing_months} months after {format_inr(last_pos_val)} in {last_pos_month} — potential reactivation opportunity (verify if unbilled or data lag)"
+        )
     elif mom_pct is not None and mom_pct <= -50:
         score += 30
         reasons.append(f"Billing dropped {abs(mom_pct):.0f}% MoM ({format_inr(jun_val)} → {format_inr(jul_val)})")
@@ -114,6 +131,9 @@ def compute_outlet_priority(outlet: dict, billing_by_month: dict, last_visit: di
         "jul_value": jul_val,
         "jun_value": jun_val,
         "has_any_billing": has_any_billing,
+        "trailing_missing_months": trailing_missing_months,
+        "last_pos_month": last_pos_month,
+        "last_pos_value": last_pos_val,
         "mom_pct": mom_pct,
         "total_6m_value": total_6m,
         "last_visit_date": last_visit["visit_date"] if last_visit else None,
@@ -134,6 +154,10 @@ def generate_checklist(outlet: dict, prio: dict, last_visit: dict) -> list:
         items.append(f"Investigate confirmed ₹0 billing in Jul 2026 after {format_inr(jun_val)} in Jun; identify stock or competitor issues.")
     elif jun_val is not None and jun_val > 0 and jul_val is None:
         items.append(f"Verify why Jul 2026 has no billing record after {format_inr(jun_val)} in Jun (confirm if unbilled or data lag).")
+    elif prio.get("trailing_missing_months", 0) >= 2:
+        items.append(
+            f"Investigate {prio['trailing_missing_months']} months of missing billing records since {prio['last_pos_month']} ({format_inr(prio['last_pos_value'])}); confirm if unbilled, inactive, or data lag and assess reactivation."
+        )
     elif mom_pct is not None and mom_pct <= -20:
         items.append(f"Review {abs(mom_pct):.0f}% MoM billing drop ({format_inr(jun_val)} → {format_inr(jul_val)}) and plan recovery order.")
     elif mom_pct is not None and mom_pct >= 15:
