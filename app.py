@@ -455,7 +455,7 @@ def main():
     if not os.path.exists(DB_PATH):
         init_db()
     port = int(os.environ.get("PORT", 8000))
-    server = ThreadingHTTPServer(("127.0.0.1", port), RequestHandler)
+    server = ThreadingHTTPServer(("0.0.0.0", port), RequestHandler)
     print(f"BDM Visit Planner running at http://127.0.0.1:{port}")
     server.serve_forever()
 
