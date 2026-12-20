@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FieldPulse · BDM Visit Planner</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-logo">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        </div>
+        <div>
+          <div class="brand-name">FieldPulse</div>
+          <div class="brand-tag">TN iPhone Distribution</div>
+        </div>
+      </div>
+
+      <nav class="nav-menu">
+        <button class="nav-item active" data-view="dashboard">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+          <span>Dashboard</span>
+        </button>
+        <button class="nav-item" data-view="directory">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          <span>Outlet Directory</span>
+        </button>
+        <button class="nav-item" data-view="detail" id="navDetailBtn" disabled>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          <span>Visit Prep</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="scope-card">
+          <div class="scope-title">Data Scope</div>
+          <div class="scope-line">Billing: Feb–Jul 2026</div>
+          <div class="scope-line">Visits: May–Jul 2026</div>
+          <div class="scope-line muted">Ref: 2026-07-31</div>
+        </div>
+      </div>
+    </aside>
+
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <!-- Main Content Area -->
+    <div class="main-wrap">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <div>
+            <h1 class="page-title" id="pageTitle">BDM Dashboard</h1>
+            <div class="page-subtitle" id="pageSubtitle">Prioritized daily visit plan</div>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <div class="bdm-profile">
+            <div class="avatar" id="bdmAvatar">BD</div>
+            <div class="bdm-select-group">
+              <label for="bdmSelect" class="sr-only">Select BDM</label>
+              <select id="bdmSelect" class="bdm-select"></select>
+              <span class="territory-pill" id="territoryPill">Territory</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- VIEW 1: DASHBOARD -->
+        <section class="view active" id="view-dashboard">
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-icon kpi-blue">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+              </div>
+              <div>
+                <div class="kpi-label">Assigned Outlets</div>
+                <div class="kpi-value" id="statTotal">-</div>
+              </div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-icon kpi-green">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+              </div>
+              <div>
+                <div class="kpi-label">Active Billing (Jul)</div>
+                <div class="kpi-value" id="statActive">-</div>
+              </div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-icon kpi-red">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              </div>
+              <div>
+                <div class="kpi-label">High Priority</div>
+                <div class="kpi-value text-danger" id="statHigh">-</div>
+              </div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-icon kpi-indigo">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+              </div>
+              <div>
+                <div class="kpi-label">Jul Territory Billing</div>
+                <div class="kpi-value" id="statJulBilling">-</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="dashboard-grid">
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <h2>Recommended Next Visits</h2>
+                  <p class="panel-sub">Top 5 outlets requiring immediate BDM attention</p>
+                </div>
+                <button class="btn-link" id="viewAllOutletsBtn">View all outlets →</button>
+              </div>
+              <div class="shortlist-list" id="shortlistGrid"></div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <h2>Priority Distribution</h2>
+                  <p class="panel-sub">Breakdown of your assigned outlets by urgency</p>
+                </div>
+              </div>
+              <div id="priorityDistChart" class="dist-chart"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 2: OUTLET DIRECTORY -->
+        <section class="view" id="view-directory">
+          <div class="panel">
+            <div class="directory-toolbar">
+              <div class="search-box">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="search" id="searchInput" placeholder="Search outlet name, code, owner, or type..." />
+              </div>
+              <select id="statusFilter" class="select-control" aria-label="Filter by status">
+                <option value="ALL">All Statuses</option>
+                <option value="Active">Active</option>
+                <option value="Hold">Hold</option>
+                <option value="Dormant">Dormant</option>
+                <option value="Inactive">Inactive</option>
+              </select>
+              <div class="filter-pills" id="filterPills">
+                <button class="pill active" data-tier="ALL">All</button>
+                <button class="pill" data-tier="High">High</button>
+                <button class="pill" data-tier="Medium">Medium</button>
+                <button class="pill" data-tier="Low">Low</button>
+              </div>
+            </div>
+            <div class="directory-count" id="directoryCount"></div>
+            <div class="outlet-grid" id="outletList"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 3: OUTLET DETAIL & VISIT PREP -->
+        <section class="view" id="view-detail">
+          <div class="detail-topbar">
+            <button class="btn-secondary" id="backToDirectoryBtn">← Back to Directory</button>
+          </div>
+          <div id="detailContent"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

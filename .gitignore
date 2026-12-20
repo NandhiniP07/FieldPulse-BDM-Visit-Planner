@@ -1,0 +1,4 @@
+__pycache__/
+*.pyc
+bdm_planner.db
+.DS_Store
